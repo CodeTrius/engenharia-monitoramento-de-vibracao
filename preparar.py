@@ -9,6 +9,8 @@ from scipy.io import loadmat
 def rms_windows(path, number):
     signal = loadmat(path)[f"X{number:03}_DE_time"].ravel()
     size = 2048
+    if len(signal) < size or not np.isfinite(signal).all():
+        raise ValueError("O sinal deve conter ao menos 2048 amostras finitas.")
     windows = signal[:len(signal)//size*size].reshape(-1,size)
     centered = windows - windows.mean(axis=1,keepdims=True)
     return np.sqrt((centered**2).mean(axis=1))
@@ -19,6 +21,8 @@ if __name__ == "__main__":
     parser.add_argument("pasta",type=Path)
     folder=parser.parse_args().pasta
     normal=rms_windows(folder/"97.mat",97)
+    if len(normal) < 2:
+        raise ValueError("A referência normal deve conter ao menos duas janelas completas.")
     split=len(normal)//2
     reference=normal[:split]
     results={}
